@@ -27,7 +27,12 @@ workbox.routing.registerNavigationRoute('/index.html');
  */
 
 /** Handle API requests */
-workbox.routing.registerRoute(/\/api\//, workbox.strategies.networkFirst());
+workbox.routing.registerRoute(
+  ({ url }) =>
+    url.pathname.startsWith('/api/') &&
+    !url.pathname.startsWith('/api/v1/admin/'),
+  workbox.strategies.networkFirst(),
+);
 
 /** Handle third party requests */
 workbox.routing.registerRoute(

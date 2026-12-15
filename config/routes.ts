@@ -25,18 +25,6 @@ export default [
         redirect: '/user/login',
       },
       {
-        name: 'register-result',
-        icon: 'checkCircle',
-        path: '/user/register-result',
-        component: './user/register-result',
-      },
-      {
-        name: 'register',
-        icon: 'userAdd',
-        path: '/user/register',
-        component: './user/register',
-      },
-      {
         name: '404',
         component: './exception/404',
         path: '/user/*',

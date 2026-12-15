@@ -1,4 +1,4 @@
-# Ant Design Pro
+# Popcorn 管理后台
 
 This project is initialized with [Ant Design Pro](https://pro.ant.design). Follow is the quick guide for how to use.
 
@@ -22,11 +22,11 @@ Ant Design Pro provides some useful script to help you quick start and build wit
 
 Scripts provided in `package.json`. It's safe to modify or add additional script:
 
-### Start project
+### Start the Popcorn admin console
 
-```bash
-npm start
-```
+Start the FastAPI backend on `127.0.0.1:8000`, then run `npm run dev` and open `http://localhost:8001`. Set `ADMIN_API_TARGET` to override the backend address. For local HTTP, set `AUTH_COOKIE_SECURE=false` in the backend environment.
+
+For production, proxy `/api/v1/admin/` to FastAPI on the same origin, preserving the public Host and forwarding the HTTPS protocol as described in the backend's `docs/API_admin-auth.md`.
 
 ### Build project
 

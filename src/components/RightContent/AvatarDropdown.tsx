@@ -5,9 +5,9 @@ import {
 } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
-import { Spin } from 'antd';
-import React, { startTransition } from 'react';
-import { outLogin } from '@/services/ant-design-pro/api';
+import { App, Spin } from 'antd';
+import type React from 'react';
+import { AdminAuthError, logoutAdmin } from '@/services/admin-auth';
 import HeaderDropdown from '../HeaderDropdown';
 
 type GlobalHeaderRightProps = {
@@ -35,38 +35,26 @@ const menuItems: MenuProps['items'] = [
   },
 ];
 
-const loginOut = async () => {
-  try {
-    await outLogin();
-  } catch {
-    // Local logout has already cleared user state; redirect should still proceed.
-  }
-  const { search, pathname } = window.location;
-  const urlParams = new URL(window.location.href).searchParams;
-  const searchParams = new URLSearchParams({
-    redirect: pathname + search,
-  });
-  const redirect = urlParams.get('redirect');
-  if (window.location.pathname !== '/user/login' && !redirect) {
-    history.replace({
-      pathname: '/user/login',
-      search: searchParams.toString(),
-    });
-  }
-};
-
 export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
   children,
 }) => {
   const { initialState, setInitialState } = useModel('@@initialState');
 
-  const onMenuClick: MenuProps['onClick'] = (event) => {
+  const { message } = App.useApp();
+
+  const onMenuClick: MenuProps['onClick'] = async (event) => {
     const { key } = event;
     if (key === 'logout') {
-      startTransition(() => {
-        setInitialState((s) => ({ ...s, currentUser: undefined }));
-      });
-      loginOut();
+      try {
+        await logoutAdmin();
+      } catch (error) {
+        if (!(error instanceof AdminAuthError && error.status === 401)) {
+          message.error('退出失败，请重试');
+          return;
+        }
+      }
+      await setInitialState((state) => ({ ...state, currentUser: undefined }));
+      history.replace('/user/login');
       return;
     }
     if (key === 'theme') {

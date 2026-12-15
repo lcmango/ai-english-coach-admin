@@ -10,7 +10,7 @@
     "biome:lint": "biome lint",
     "build": "max build",
     "deploy": "cross-env CI=true max build && gh-pages -d dist",
-    "dev": "cross-env UMI_ENV=dev MOCK=none max dev",
+    "dev": "cross-env PORT=8001 UMI_ENV=dev MOCK=none max dev",
     "doctor": "react-doctor .",
     "e2e": "playwright test",
     "e2e:report": "playwright show-report e2e-out/playwright-report",
@@ -24,7 +24,7 @@
     "preview:build": "max build && max preview --port 8000",
     "record": "cross-env NODE_ENV=development UMI_ENV=test max record --scene=login",
     "simple": "node scripts/simple.js",
-    "start": "cross-env UMI_ENV=dev max dev",
+    "start": "cross-env PORT=8001 UMI_ENV=dev max dev",
     "start:no-mock": "cross-env MOCK=none max dev",
     "start:pre": "cross-env UMI_ENV=pre MOCK=none max dev",
     "start:test": "cross-env UMI_ENV=test MOCK=none max dev",
@@ -34,7 +34,9 @@
     "test:watch": "vitest",
     "tsc": "tsc --noEmit"
   },
-  "browserslist": ["defaults"],
+  "browserslist": [
+    "defaults"
+  ],
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@ant-design/plots": "^2.6.8",
@@ -91,15 +93,23 @@
     "vitest": "5.0.5",
     "vitest-browser-react": "^2.3.0"
   },
-  "engines": { "node": ">=22.0.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "overrides": {
     "@umijs/plugins": {
       "@ant-design/pro-components": "$@ant-design/pro-components",
       "axios": "^1.19.0"
     },
-    "@umijs/lint": { "@babel/core": "^7.29.6" },
-    "dva-immer": { "immer": "^9.0.6" },
-    "cosmiconfig": { "js-yaml": "^4.3.1" },
+    "@umijs/lint": {
+      "@babel/core": "^7.29.6"
+    },
+    "dva-immer": {
+      "immer": "^9.0.6"
+    },
+    "cosmiconfig": {
+      "js-yaml": "^4.3.1"
+    },
     "postcss": "^8.5.23"
   }
 }

@@ -45,6 +45,7 @@ export default defineConfig({
   hash: true,
 
   publicPath: PUBLIC_PATH,
+  favicons: ['/popcorn-logo.png'],
 
   /**
    * @name 兼容性设置

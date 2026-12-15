@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdminAuthError } from '@/services/admin-auth';
 
 // Mock all heavy dependencies before importing app
 const mockReplace = vi.fn();
@@ -11,15 +12,16 @@ const mockHistory = {
   replace: mockReplace,
 };
 
-const mockQueryCurrentUser = vi.fn();
+const mockGetAdmin = vi.hoisted(() => vi.fn());
 
 vi.mock('@umijs/max', () => ({
   history: mockHistory,
   Link: ({ children }: any) => children,
 }));
 
-vi.mock('@/services/ant-design-pro/api', () => ({
-  currentUser: mockQueryCurrentUser,
+vi.mock('@/services/admin-auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/admin-auth')>()),
+  getAdmin: mockGetAdmin,
 }));
 
 vi.mock('@/components', () => ({
@@ -57,89 +59,53 @@ describe('app getInitialState', () => {
     };
   });
 
-  it('should fetch currentUser when not on login page', async () => {
+  const admin = { id: 'admin-id', username: 'operator', role: 'admin' };
+
+  it('restores the administrator session outside the login page', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: {
-        name: 'Test User',
-        access: 'admin',
-      },
-    });
+    mockGetAdmin.mockResolvedValue(admin);
 
     const state = await getInitialState();
 
-    expect(mockQueryCurrentUser).toHaveBeenCalled();
-    expect(state.currentUser).toEqual({
-      name: 'Test User',
-      access: 'admin',
-    });
-    expect(state.settingDrawerOpen).toBe(false);
-    expect(state.fetchUserInfo).toBeDefined();
+    expect(mockGetAdmin).toHaveBeenCalledOnce();
+    expect(state.currentUser).toEqual(admin);
+    expect(state.settings).toEqual({ navTheme: 'light' });
   });
 
-  it('should redirect to login when currentUser fetch fails (401)', async () => {
-    const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockRejectedValue(new Error('401 Unauthorized'));
-
-    const state = await getInitialState();
-
-    expect(mockReplace).toHaveBeenCalledWith(
-      expect.stringContaining('/user/login?redirect='),
-    );
-    expect(state.currentUser).toBeUndefined();
-  });
-
-  it('should not fetch currentUser on login page', async () => {
-    const { getInitialState } = await import('./app');
-    mockHistory.location = {
-      pathname: '/user/login',
-      search: '',
-      hash: '',
-    };
-
-    const state = await getInitialState();
-
-    expect(mockQueryCurrentUser).not.toHaveBeenCalled();
-    expect(state.currentUser).toBeUndefined();
-    expect(state.fetchUserInfo).toBeDefined();
-  });
-
-  it('should encode redirect path correctly on 401', async () => {
+  it('redirects an expired session and preserves the requested URL', async () => {
     const { getInitialState } = await import('./app');
     mockHistory.location = {
       pathname: '/admin/users',
       search: '?page=2',
       hash: '#section',
     };
-    mockQueryCurrentUser.mockRejectedValue(new Error('401'));
+    mockGetAdmin.mockRejectedValue(new AdminAuthError(401));
 
-    await getInitialState();
+    const state = await getInitialState();
 
+    expect(state.currentUser).toBeUndefined();
     expect(mockReplace).toHaveBeenCalledWith(
       `/user/login?redirect=${encodeURIComponent('/admin/users?page=2#section')}`,
     );
   });
 
-  it('should include default settings in initial state', async () => {
+  it('keeps a network failure distinct from an expired session', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'User' },
-    });
+    mockGetAdmin.mockRejectedValue(new TypeError('Network error'));
 
     const state = await getInitialState();
 
-    expect(state.settings).toEqual({ navTheme: 'light' });
+    expect(state.authUnavailable).toBe(true);
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('fetchUserInfo should return user data on success', async () => {
+  it('does not request a session on the login page', async () => {
     const { getInitialState } = await import('./app');
-    mockQueryCurrentUser.mockResolvedValue({
-      data: { name: 'Fetched User', access: 'user' },
-    });
+    mockHistory.location.pathname = '/user/login';
 
     const state = await getInitialState();
 
-    const user = await state.fetchUserInfo?.();
-    expect(user).toEqual({ name: 'Fetched User', access: 'user' });
+    expect(mockGetAdmin).not.toHaveBeenCalled();
+    expect(state.currentUser).toBeUndefined();
   });
 });
