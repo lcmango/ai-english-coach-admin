@@ -1,20 +1,27 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useIntl, useLocation, useParams } from '@umijs/max';
+import { Link, useIntl, useLocation, useModel, useParams } from '@umijs/max';
 import { Alert, Button, Descriptions, Spin } from 'antd';
+import { useState } from 'react';
 import { getStudent, StudentRequestError } from '@/services/students';
+import CreditEvents from './components/CreditEvents';
+import GrantCredits from './components/GrantCredits';
 
 export default function StudentDetailPage() {
   const { formatMessage, formatDate } = useIntl();
   const { id = '' } = useParams();
   const { search } = useLocation();
+  const { initialState } = useModel('@@initialState');
+  const adminId = initialState?.currentUser?.id;
+  const [grantStudentId, setGrantStudentId] = useState<string>();
+  const studentKey = ['admin-student', id] as const;
   const {
     data: student,
     error,
     isPending,
     refetch,
   } = useQuery({
-    queryKey: ['admin-student', id],
+    queryKey: studentKey,
     queryFn: ({ signal }) => getStudent(id, signal),
     retry: false,
     gcTime: 0,
@@ -84,9 +91,16 @@ export default function StudentDetailPage() {
               },
             ]}
           />
-          <h2 className="mt-8 mb-4 text-lg font-semibold">
-            {formatMessage({ id: 'students.credits' })}
-          </h2>
+          <div className="mt-8 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">
+              {formatMessage({ id: 'students.credits' })}
+            </h2>
+            {adminId && (
+              <Button type="primary" onClick={() => setGrantStudentId(id)}>
+                {formatMessage({ id: 'students.grant.title' })}
+              </Button>
+            )}
+          </div>
           <Descriptions
             bordered
             column={{ xs: 1, sm: 3 }}
@@ -102,6 +116,15 @@ export default function StudentDetailPage() {
               }),
             )}
           />
+          <CreditEvents key={id} studentId={id} />
+          {adminId && grantStudentId === id && (
+            <GrantCredits
+              key={`${adminId}:${id}`}
+              adminId={adminId}
+              student={student}
+              onClose={() => setGrantStudentId(undefined)}
+            />
+          )}
         </>
       )}
     </PageContainer>

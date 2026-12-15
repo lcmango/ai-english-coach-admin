@@ -1,13 +1,4 @@
-export type AdminUser = {
-  id: string;
-  username: string;
-  role: string;
-};
-
-export type AdminCredentials = {
-  identifier: string;
-  password: string;
-};
+import type { AdminCredentials, AdminUser } from '@/types/admin-auth';
 
 export class AdminAuthError extends Error {
   constructor(readonly status: number) {

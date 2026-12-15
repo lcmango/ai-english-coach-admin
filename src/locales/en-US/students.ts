@@ -21,4 +21,50 @@ export default {
   'students.credits.frozen': 'Reserved and pending',
   'students.credits.consumed': 'Used',
   'students.creditCount': '{count, plural, one {# lesson} other {# lessons}}',
+  'students.grant.title': 'Grant lesson credits',
+  'students.grant.titleFor': 'Grant lesson credits to {name}',
+  'students.grant.account': 'Username: {username}',
+  'students.grant.balanceError':
+    'Could not verify the current balance. Retry before granting credits.',
+  'students.grant.loadingBalance': 'Checking the current balance…',
+  'students.grant.projected':
+    'Estimated available after grant: {count, plural, one {# lesson} other {# lessons}}',
+  'students.grant.success':
+    'Credits granted. {student} now has {count, plural, one {# lesson} other {# lessons}} available.',
+  'students.grant.quantity': 'Quantity',
+  'students.grant.quantityRequired': 'Select 1 or 4 lessons',
+  'students.grant.reasonRequired':
+    'Enter a reason of 1 to 500 characters, excluding surrounding whitespace',
+  'students.grant.reasonCount': '{count} / 500',
+  'students.grant.confirm': 'Confirm grant',
+  'students.grant.retry': 'Retry grant',
+  'students.grant.close': 'Close',
+  'students.grant.storageError':
+    'Could not save the retry key. Check browser storage and try again.',
+  'students.grant.pending':
+    'This grant is unconfirmed. Retry the original request to prevent duplicate credits.',
+  'students.grant.uncertain':
+    'Could not confirm the grant. Retry the original request to prevent duplicate credits.',
+  'students.grant.rejected':
+    'The grant was rejected. Check the details or your permissions and try again.',
+  'students.grant.conflict':
+    'This grant conflicts with an earlier request. Check the credit history.',
+  'students.creditEvents.title': 'Credit history',
+  'students.creditEvents.time': 'Time',
+  'students.creditEvents.source': 'Source',
+  'students.creditEvents.actor': 'Operator ID',
+  'students.creditEvents.reason': 'Reason',
+  'students.creditEvents.empty': 'No credit history yet',
+  'students.creditEvents.loadError':
+    'Could not load credit history. Please try again.',
+  'students.creditEvents.total':
+    '{total, plural, one {# entry} other {# entries}}',
+  'students.creditEvents.source.admin_grant': 'Admin grant',
+  'students.creditEvents.source.cli_grant': 'Command-line grant',
+  'students.creditEvents.source.freeze': 'Booking reservation',
+  'students.creditEvents.source.student_cancelled': 'Student cancellation',
+  'students.creditEvents.source.tutor_cancelled': 'Tutor cancellation',
+  'students.creditEvents.source.completed': 'Lesson completed',
+  'students.creditEvents.source.student_no_show': 'Student no-show',
+  'students.creditEvents.source.settle': 'Lesson settlement',
 };

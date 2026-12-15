@@ -4,10 +4,12 @@ import {
   ProTable,
 } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useIntl, useSearchParams } from '@umijs/max';
+import { Link, useIntl, useModel, useSearchParams } from '@umijs/max';
 import { Alert, Button, Input } from 'antd';
+import { useState } from 'react';
 import { listStudents } from '@/services/students';
 import type { StudentSummary } from '@/types/students';
+import GrantCredits from './components/GrantCredits';
 
 function readPageParam(value: string | null, fallback: number, max: number) {
   const number = Number(value);
@@ -19,6 +21,9 @@ function readPageParam(value: string | null, fallback: number, max: number) {
 export default function StudentsPage() {
   const { formatMessage, formatDate } = useIntl();
   const [params, setParams] = useSearchParams();
+  const { initialState } = useModel('@@initialState');
+  const adminId = initialState?.currentUser?.id;
+  const [grantStudent, setGrantStudent] = useState<StudentSummary>();
 
   // Keep the submitted search and page in the URL so Back restores the list.
   const page = readPageParam(params.get('page'), 1, 2_147_483_647);
@@ -72,14 +77,25 @@ export default function StudentsPage() {
       title: formatMessage({ id: 'students.actions' }),
       key: 'actions',
       render: (_, student) => (
-        <Link
-          to={{
-            pathname: `/students/${student.id}`,
-            search: params.toString(),
-          }}
-        >
-          {formatMessage({ id: 'students.view' })}
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          {adminId && (
+            <Button
+              type="link"
+              className="px-0"
+              onClick={() => setGrantStudent(student)}
+            >
+              {formatMessage({ id: 'students.grant.title' })}
+            </Button>
+          )}
+          <Link
+            to={{
+              pathname: `/students/${student.id}`,
+              search: params.toString(),
+            }}
+          >
+            {formatMessage({ id: 'students.view' })}
+          </Link>
+        </div>
       ),
     },
   ];
@@ -160,6 +176,14 @@ export default function StudentsPage() {
                 }
               : false
           }
+        />
+      )}
+      {adminId && grantStudent && (
+        <GrantCredits
+          key={`${adminId}:${grantStudent.id}`}
+          adminId={adminId}
+          student={grantStudent}
+          onClose={() => setGrantStudent(undefined)}
         />
       )}
     </PageContainer>

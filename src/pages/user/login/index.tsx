@@ -3,11 +3,8 @@ import { LoginForm, ProFormText } from '@ant-design/pro-components';
 import { Helmet, SelectLang, useIntl } from '@umijs/max';
 import { Alert } from 'antd';
 import { useState } from 'react';
-import {
-  AdminAuthError,
-  type AdminCredentials,
-  loginAdmin,
-} from '@/services/admin-auth';
+import { AdminAuthError, loginAdmin } from '@/services/admin-auth';
+import type { AdminCredentials } from '@/types/admin-auth';
 
 const getSafeRedirectUrl = (redirect: string | null): string => {
   if (!redirect?.startsWith('/')) return '/';

@@ -1,4 +1,6 @@
 import { UserOutlined } from '@ant-design/icons';
+import type { Settings as LayoutSettings } from '@ant-design/pro-components';
+import { SettingDrawer } from '@ant-design/pro-components';
 import type { RunTimeLayoutConfig } from '@umijs/max';
 import { getIntl, history } from '@umijs/max';
 import type React from 'react';
@@ -10,20 +12,18 @@ import {
   LangDropdown,
   OfflineBanner,
 } from '@/components';
-import {
-  AdminAuthError,
-  type AdminUser,
-  getAdmin,
-} from '@/services/admin-auth';
+import { AdminAuthError, getAdmin } from '@/services/admin-auth';
+import type { AdminUser } from '@/types/admin-auth';
 import defaultSettings from '../config/defaultSettings';
 
 const loginPath = '/user/login';
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
  * */
 export async function getInitialState(): Promise<{
-  settings: typeof defaultSettings;
+  settings: Partial<LayoutSettings> & { logo?: string };
   currentUser?: AdminUser;
   authUnavailable?: boolean;
 }> {
@@ -45,7 +45,10 @@ export async function getInitialState(): Promise<{
 }
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
-export const layout: RunTimeLayoutConfig = ({ initialState }) => {
+export const layout: RunTimeLayoutConfig = ({
+  initialState,
+  setInitialState,
+}) => {
   return {
     actionsRender: () => [<LangDropdown key="lang" />],
     avatarProps: {
@@ -79,7 +82,28 @@ export const layout: RunTimeLayoutConfig = ({ initialState }) => {
           </div>
         );
       }
-      return initialState?.currentUser ? children : null;
+      if (!initialState?.currentUser) return null;
+      return (
+        <>
+          {children}
+          {isDevelopment && (
+            <SettingDrawer
+              disableUrlParams
+              enableDarkTheme
+              defaultSettings={defaultSettings}
+              settings={initialState.settings}
+              onSettingChange={(settings) => {
+                // Preview changes in memory without changing the URL or the production defaults.
+                setInitialState((state) =>
+                  state
+                    ? { ...state, settings: { ...state.settings, ...settings } }
+                    : state,
+                );
+              }}
+            />
+          )}
+        </>
+      );
     },
     ...initialState?.settings,
   };

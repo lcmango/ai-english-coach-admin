@@ -1,4 +1,4 @@
-import type { AdminUser } from '@/services/admin-auth';
+import type { AdminUser } from '@/types/admin-auth';
 
 /**
  * @see https://umijs.org/docs/max/access#access
