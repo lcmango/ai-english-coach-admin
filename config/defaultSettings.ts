@@ -1,11 +1,12 @@
 import type { ProLayoutProps } from '@ant-design/pro-components';
+import { brandColors } from './theme';
 
 /**
  * @name
  */
 const Settings = {
   navTheme: 'light',
-  colorPrimary: '#1677ff',
+  colorPrimary: brandColors.primary,
   layout: 'mix',
   contentWidth: 'Fluid',
   fixedHeader: false,

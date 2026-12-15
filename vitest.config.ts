@@ -3,20 +3,6 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [
-    {
-      name: 'vitest-md-raw-loader',
-      transform(code, id) {
-        if (!id.endsWith('.md')) {
-          return null;
-        }
-        return {
-          code: `export default ${JSON.stringify(String(code))};`,
-          map: null,
-        };
-      },
-    },
-  ],
   resolve: {
     alias: {
       '@': join(__dirname, 'src'),

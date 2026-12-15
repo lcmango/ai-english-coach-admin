@@ -1,13 +1,7 @@
-import type { Settings as LayoutSettings } from '@ant-design/pro-components';
-import { SettingDrawer } from '@ant-design/pro-components';
-import type { RequestConfig, RunTimeLayoutConfig } from '@umijs/max';
-import { history } from '@umijs/max';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
-import React from 'react';
-
-// Initialize dayjs plugins globally
-dayjs.extend(relativeTime);
+import { UserOutlined } from '@ant-design/icons';
+import type { RunTimeLayoutConfig } from '@umijs/max';
+import { getIntl, history } from '@umijs/max';
+import type React from 'react';
 
 import {
   AvatarDropdown,
@@ -22,7 +16,6 @@ import {
   getAdmin,
 } from '@/services/admin-auth';
 import defaultSettings from '../config/defaultSettings';
-import { errorConfig } from './requestErrorConfig';
 
 const loginPath = '/user/login';
 
@@ -30,12 +23,11 @@ const loginPath = '/user/login';
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
  * */
 export async function getInitialState(): Promise<{
-  settings?: Partial<LayoutSettings>;
+  settings: typeof defaultSettings;
   currentUser?: AdminUser;
   authUnavailable?: boolean;
-  settingDrawerOpen?: boolean;
 }> {
-  const state = { settings: defaultSettings, settingDrawerOpen: false };
+  const state = { settings: defaultSettings };
   const { pathname, search, hash } = history.location;
   if (pathname === loginPath) return state;
 
@@ -53,27 +45,17 @@ export async function getInitialState(): Promise<{
 }
 
 // ProLayout 支持的api https://procomponents.ant.design/components/layout
-export const layout: RunTimeLayoutConfig = ({
-  initialState,
-  setInitialState,
-}) => {
+export const layout: RunTimeLayoutConfig = ({ initialState }) => {
   return {
-    actionsRender: () => {
-      // `locale: false` opts out of the language switcher. ProLayout's own
-      // `locale` prop is a locale string, so narrow to the boolean toggle here.
-      const localeEnabled =
-        (initialState?.settings as { locale?: boolean })?.locale !== false;
-      return [localeEnabled && <LangDropdown key="lang" />].filter(Boolean);
-    },
+    actionsRender: () => [<LangDropdown key="lang" />],
     avatarProps: {
+      icon: <UserOutlined />,
+      style: { backgroundColor: '#f6df92', color: '#2c2618' },
       title: initialState?.currentUser?.username,
       render: (_, avatarChildren) => (
         <AvatarDropdown>{avatarChildren}</AvatarDropdown>
       ),
     },
-    // waterMarkProps: {
-    //   content: initialState?.currentUser?.name,
-    // },
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;
@@ -88,73 +70,19 @@ export const layout: RunTimeLayoutConfig = ({
         );
       }
     },
-    bgLayoutImgList: [
-      {
-        src: 'https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/D2LWSqNny4sAAAAAAAAAAAAAFl94AQBr',
-        left: 85,
-        bottom: 100,
-        height: '303px',
-      },
-      {
-        src: 'https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/C2TWRpJpiC0AAAAAAAAAAAAAFl94AQBr',
-        bottom: -68,
-        right: -45,
-        height: '303px',
-      },
-      {
-        src: 'https://mdn.alipayobjects.com/yuyan_qk0oxh/afts/img/F6vSTbj8KpYAAAAAAAAAAAAAFl94AQBr',
-        bottom: 0,
-        left: 0,
-        width: '331px',
-      },
-    ],
-    // Replace ProLayout's default ErrorBoundary with our offline-aware version,
-    // so chunk load errors show friendly messages instead of "Something went wrong."
     ErrorBoundary,
-    // 自定义 403 页面
-    // unAccessible: <div>unAccessible</div>,
-    // 增加一个 loading 的状态
     childrenRender: (children) => {
       if (initialState?.authUnavailable && !initialState.currentUser) {
-        return <div role="alert">无法验证登录状态，请刷新页面重试。</div>;
+        return (
+          <div role="alert">
+            {getIntl().formatMessage({ id: 'app.auth.unavailable' })}
+          </div>
+        );
       }
-      if (!initialState?.currentUser) return null;
-      return (
-        <>
-          {children}
-          <SettingDrawer
-            disableUrlParams
-            enableDarkTheme
-            collapse={initialState?.settingDrawerOpen}
-            onCollapseChange={(open) => {
-              setInitialState((s) => ({
-                ...s,
-                settingDrawerOpen: open,
-              }));
-            }}
-            settings={initialState?.settings}
-            onSettingChange={(settings) => {
-              setInitialState((s) => ({
-                ...s,
-                settings,
-              }));
-            }}
-          />
-        </>
-      );
+      return initialState?.currentUser ? children : null;
     },
     ...initialState?.settings,
-    menuRender: false,
   };
-};
-
-/**
- * @name request 配置，可以配置错误处理
- * 它基于 axios 提供了一套统一的网络请求和错误处理方案。
- * @doc https://umijs.org/docs/max/request#配置
- */
-export const request: RequestConfig = {
-  ...errorConfig,
 };
 
 export function rootContainer(container: React.ReactNode) {

@@ -41,7 +41,11 @@ test('enters the requested page after one successful login', async ({
     }
   });
 
-  const destination = '/?from=login#session';
+  await page.route('**/api/v1/admin/students?*', (route) =>
+    route.fulfill({ json: { items: [], total: 0, page: 1, page_size: 20 } }),
+  );
+
+  const destination = '/students?from=login#session';
   await page.goto(`/user/login?redirect=${encodeURIComponent(destination)}`);
   await page.getByPlaceholder('用户名').fill('operator');
   await page.getByPlaceholder('密码').fill('test-password');

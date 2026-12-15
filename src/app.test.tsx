@@ -5,7 +5,7 @@ import { AdminAuthError } from '@/services/admin-auth';
 const mockReplace = vi.fn();
 const mockHistory = {
   location: {
-    pathname: '/welcome',
+    pathname: '/students',
     search: '',
     hash: '',
   },
@@ -26,23 +26,10 @@ vi.mock('@/services/admin-auth', async (importOriginal) => ({
 
 vi.mock('@/components', () => ({
   AvatarDropdown: () => null,
-  DocLink: () => null,
   ErrorBoundary: ({ children }: any) => children,
   Footer: () => null,
   LangDropdown: () => null,
   OfflineBanner: () => null,
-}));
-
-vi.mock('@ant-design/pro-components', () => ({
-  SettingDrawer: () => null,
-}));
-
-vi.mock('@ant-design/icons', () => ({
-  LinkOutlined: () => null,
-}));
-
-vi.mock('./requestErrorConfig', () => ({
-  errorConfig: {},
 }));
 
 vi.mock('../config/defaultSettings', () => ({
@@ -53,7 +40,7 @@ describe('app getInitialState', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockHistory.location = {
-      pathname: '/welcome',
+      pathname: '/students',
       search: '',
       hash: '',
     };

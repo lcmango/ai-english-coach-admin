@@ -4,27 +4,10 @@ import { join } from 'node:path';
 import { defineConfig } from '@umijs/max';
 import defaultSettings from './defaultSettings';
 import proxy from './proxy';
-
 import routes from './routes';
+import { brandTheme } from './theme';
 
 const { UMI_ENV = 'dev' } = process.env;
-
-// Compute commit hash: env vars take precedence, fall back to git at build time
-const commitHash =
-  process.env.COMMIT_HASH ||
-  process.env.CF_PAGES_COMMIT_SHA ||
-  (() => {
-    try {
-      return require('node:child_process')
-        .execSync('git rev-parse HEAD', {
-          stdio: ['ignore', 'pipe', 'ignore'],
-          encoding: 'utf-8',
-        })
-        .trim();
-    } catch {
-      return '';
-    }
-  })();
 
 /**
  * @name 使用公共路径
@@ -115,19 +98,10 @@ export default defineConfig({
    * @name layout 插件
    * @doc https://umijs.org/docs/max/layout-menu
    */
-  title: 'Ant Design Pro',
+  title: defaultSettings.title,
   layout: {
     locale: true,
     ...defaultSettings,
-  },
-  /**
-   * @name moment2dayjs 插件
-   * @description 将项目中的 moment 替换为 dayjs
-   * @doc https://umijs.org/docs/max/moment2dayjs
-   */
-  moment2dayjs: {
-    preset: 'antd',
-    plugins: ['duration', 'relativeTime'],
   },
   /**
    * @name 国际化插件
@@ -150,18 +124,14 @@ export default defineConfig({
     configProvider: {
       variant: 'filled',
       theme: {
+        ...brandTheme,
         token: {
+          ...brandTheme.token,
           fontFamily: 'AlibabaSans, sans-serif',
         },
       },
     },
   },
-  /**
-   * @name 网络请求配置
-   * @description 它基于 axios 和 ahooks 的 useRequest 提供了一套统一的网络请求和错误处理方案。
-   * @doc https://umijs.org/docs/max/request
-   */
-  request: {},
   /**
    * @name React Query 插件
    * @description 使用 react-query 管理服务端状态
@@ -191,51 +161,13 @@ export default defineConfig({
     { src: join(PUBLIC_PATH, 'scripts/loading.js'), async: true },
   ],
 
-  //================ pro 插件配置 =================
-  plugins: ['@umijs/max-plugin-openapi', '@umijs/request-record'],
-
-  /**
-   * @name openAPI 插件的配置
-   * @description 基于 openapi 的规范生成serve 和mock，能减少很多样板代码
-   * @doc https://pro.ant.design/zh-cn/docs/openapi/
-   */
-  openAPI: [
-    {
-      requestLibPath: "import { request } from '@umijs/max'",
-      // 或者使用在线的版本
-      // schemaPath: "https://gw.alipayobjects.com/os/antfincdn/M%24jrzTTYJN/oneapi.json"
-      schemaPath: join(__dirname, 'oneapi.json'),
-      mock: false,
-    },
-  ],
-
   tailwindcss: {},
-
-  mock: {
-    include: ['src/pages/**/_mock.ts'],
-    exclude: ['mock/requestRecord.mock.js'],
-  },
+  mock: false,
   utoopack: {
-    module: {
-      rules: {
-        '*.md': {
-          loaders: [{ loader: join(__dirname, 'md-raw-loader.cjs') }],
-          as: '*.js',
-        },
-      },
-    },
     devServer: {
       dynamicHmrChunkLists: true,
       lazyDynamicImports: true,
     },
   },
-  requestRecord: {},
   exportStatic: {},
-  define: {
-    'process.env.CI': process.env.CI,
-    'process.env.COMMIT_HASH': commitHash,
-    __APP_VERSION__: require('./../package.json').version,
-    __UMI_VERSION__: require('@umijs/max/package.json').version,
-    __UTOO_VERSION__: require('@utoo/pack/package.json').version,
-  },
 });

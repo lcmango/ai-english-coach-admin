@@ -1,57 +1,18 @@
-# Popcorn 管理后台
+# Popcorn
 
-This project is initialized with [Ant Design Pro](https://pro.ant.design). Follow is the quick guide for how to use.
+Popcorn 运营端提供管理员登录和学员管理。学员列表支持服务端分页和用户名搜索，详情展示学员资料及正式课课时余额。
 
-## Environment Prepare
+## 本地开发
 
-Install `node_modules`:
+使用 Node.js 22 或更高版本。启动 FastAPI 后端，再执行：
 
-```bash
-npm install
+```sh
+npm ci
+npm run dev
 ```
 
-or
+前端默认访问 `http://localhost:8001`，代理至 `http://127.0.0.1:8000`。通过 `ADMIN_API_TARGET` 可指定后端地址。本地 HTTP 联调时，后端需要设置 `AUTH_COOKIE_SECURE=false`。
 
-```bash
-yarn
-```
+## 部署
 
-## Provided Scripts
-
-Ant Design Pro provides some useful script to help you quick start and build with web project, code style check and test.
-
-Scripts provided in `package.json`. It's safe to modify or add additional script:
-
-### Start the Popcorn admin console
-
-Start the FastAPI backend on `127.0.0.1:8000`, then run `npm run dev` and open `http://localhost:8001`. Set `ADMIN_API_TARGET` to override the backend address. For local HTTP, set `AUTH_COOKIE_SECURE=false` in the backend environment.
-
-For production, proxy `/api/v1/admin/` to FastAPI on the same origin, preserving the public Host and forwarding the HTTPS protocol as described in the backend's `docs/API_admin-auth.md`.
-
-### Build project
-
-```bash
-npm run build
-```
-
-### Check code style
-
-```bash
-npm run lint
-```
-
-You can also use script to auto fix some lint error:
-
-```bash
-npm run lint:fix
-```
-
-### Test code
-
-```bash
-npm test
-```
-
-## More
-
-You can view full document on our [official website](https://pro.ant.design). And welcome any feedback in our [github](https://github.com/ant-design/ant-design-pro).
+运行 `npm run build` 生成 `dist/`。将同源的 `/api/v1/admin/` 转发给 FastAPI，保留公开 Host 并传递原始 HTTPS 协议。具体要求见后端的 `docs/API_admin-auth.md`。

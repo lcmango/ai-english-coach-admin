@@ -33,12 +33,20 @@ export default [
   },
   {
     path: '/',
-    component: './Home',
+    redirect: '/students',
   },
   {
-    path: '/account/settings',
+    path: '/students',
+    name: 'students',
+    icon: 'team',
+    access: 'canAdmin',
+    component: './students',
+  },
+  {
+    path: '/students/:id',
     hideInMenu: true,
-    component: './account/settings',
+    access: 'canAdmin',
+    component: './students/detail',
   },
   {
     component: './exception/404',
