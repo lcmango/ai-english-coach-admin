@@ -1,16 +1,18 @@
 import { PageContainer } from '@ant-design/pro-components';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useIntl, useLocation, useModel, useParams } from '@umijs/max';
-import { Alert, Button, Descriptions, Spin } from 'antd';
+import { useIntl, useModel, useParams } from '@umijs/max';
+import { Alert, Button, Descriptions } from 'antd';
 import { useState } from 'react';
-import { getStudent, StudentRequestError } from '@/services/students';
+import DetailBreadcrumb from '@/components/DetailBreadcrumb';
+import DetailLoading from '@/components/DetailLoading';
+import { AdminRequestError } from '@/services/admin-request';
+import { getStudent } from '@/services/students';
 import CreditEvents from './components/CreditEvents';
 import GrantCredits from './components/GrantCredits';
 
 export default function StudentDetailPage() {
   const { formatMessage, formatDate } = useIntl();
   const { id = '' } = useParams();
-  const { search } = useLocation();
   const { initialState } = useModel('@@initialState');
   const adminId = initialState?.currentUser?.id;
   const [grantStudentId, setGrantStudentId] = useState<string>();
@@ -27,23 +29,24 @@ export default function StudentDetailPage() {
     gcTime: 0,
   });
   const notFound =
-    error instanceof StudentRequestError && [404, 422].includes(error.status);
+    error instanceof AdminRequestError && [404, 422].includes(error.status);
+
+  const detailTitle = formatMessage({ id: 'students.details' });
 
   return (
     <PageContainer
-      title={
-        <h1 className="text-2xl font-semibold">
-          {formatMessage({ id: 'students.details' })}
-        </h1>
-      }
-      extra={
-        // Carry the list query on the route so returning restores search and pagination.
-        <Link to={{ pathname: '/students', search }}>
-          {formatMessage({ id: 'students.back' })}
-        </Link>
-      }
+      title={false}
+      header={{ style: { paddingBlock: 12 } }}
+      breadcrumbRender={() => (
+        <DetailBreadcrumb
+          listPath="/students"
+          listLabel={formatMessage({ id: 'menu.students' })}
+          backLabel={formatMessage({ id: 'students.back' })}
+          title={detailTitle}
+        />
+      )}
     >
-      {isPending && <Spin />}
+      {isPending && <DetailLoading />}
       {error && (
         <Alert
           type={notFound ? 'warning' : 'error'}

@@ -1,5 +1,7 @@
+import bookings from './en-US/bookings';
 import network from './en-US/network';
 import students from './en-US/students';
+import tutors from './en-US/tutors';
 
 export default {
   'navBar.lang': 'Languages',
@@ -23,4 +25,6 @@ export default {
   'pages.404.buttonText': 'Back Home',
   ...network,
   ...students,
+  ...bookings,
+  ...tutors,
 };

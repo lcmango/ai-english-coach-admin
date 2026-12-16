@@ -1,5 +1,7 @@
+import bookings from './zh-CN/bookings';
 import network from './zh-CN/network';
 import students from './zh-CN/students';
+import tutors from './zh-CN/tutors';
 
 export default {
   'navBar.lang': '语言',
@@ -20,4 +22,6 @@ export default {
   'pages.404.buttonText': '返回首页',
   ...network,
   ...students,
+  ...bookings,
+  ...tutors,
 };

@@ -49,6 +49,32 @@ export default [
     component: './students/detail',
   },
   {
+    path: '/bookings',
+    name: 'bookings',
+    icon: 'calendar',
+    access: 'canAdmin',
+    component: './bookings',
+  },
+  {
+    path: '/bookings/:lessonType/:id',
+    hideInMenu: true,
+    access: 'canAdmin',
+    component: './bookings/detail',
+  },
+  {
+    path: '/tutors',
+    name: 'tutors',
+    icon: 'idcard',
+    access: 'canAdmin',
+    component: './tutors',
+  },
+  {
+    path: '/tutors/:id',
+    hideInMenu: true,
+    access: 'canAdmin',
+    component: './tutors/detail',
+  },
+  {
     component: './exception/404',
     path: '/*',
   },

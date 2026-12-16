@@ -2,11 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIntl } from '@umijs/max';
 import { Alert, App, Button, Form, Input, Modal, Radio, Spin } from 'antd';
 import { useRef, useState } from 'react';
-import {
-  getStudent,
-  grantLessonCredits,
-  StudentRequestError,
-} from '@/services/students';
+import { AdminRequestError } from '@/services/admin-request';
+import { getStudent, grantLessonCredits } from '@/services/students';
 import type {
   LessonCreditGrant,
   StudentDetail,
@@ -32,7 +29,7 @@ function readAttempt(storageKey: string): GrantAttempt | undefined {
 
 function rejectedGrant(error: unknown) {
   return (
-    error instanceof StudentRequestError &&
+    error instanceof AdminRequestError &&
     error.status >= 400 &&
     error.status < 500 &&
     ![401, 408, 429].includes(error.status)
@@ -139,7 +136,7 @@ export default function GrantCredits({
         setAttempt(undefined);
       }
       setErrorId(
-        error instanceof StudentRequestError && error.status === 409
+        error instanceof AdminRequestError && error.status === 409
           ? 'students.grant.conflict'
           : rejectedGrant(error)
             ? 'students.grant.rejected'

@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getTutor, listTutorSlots, listTutors } from './tutors';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('admin tutors service', () => {
+  const id = 'df0d26bd-3553-415d-bb5a-d3bffb174dc7';
+  const signal = new AbortController().signal;
+  const page = { items: [], total: 0 };
+  const options = { cache: 'no-store', signal };
+
+  it('sends false for unpublished tutors and omits the filter for all tutors', async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Response.json(page));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await listTutors(
+      { page: 2, pageSize: 20, keyword: 'Mia Lin', isPublished: false },
+      signal,
+    );
+    await listTutors({ page: 1, pageSize: 20 }, signal);
+
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      '/api/v1/admin/tutors?page=2&page_size=20&keyword=Mia+Lin&is_published=false',
+      options,
+    );
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      '/api/v1/admin/tutors?page=1&page_size=20',
+      options,
+    );
+  });
+
+  it('reads a tutor profile by its ID and preserves a missing avatar and bio', async () => {
+    const tutor = {
+      id,
+      name: 'Mia',
+      avatar_url: null,
+      bio: null,
+      is_published: false,
+    };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(tutor));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(getTutor(id, signal)).resolves.toEqual(tutor);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/v1/admin/tutors/${id}`,
+      options,
+    );
+  });
+
+  it('sends the slot end boundary rather than a booking start-time upper bound', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(page));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await listTutorSlots(
+      id,
+      {
+        page: 1,
+        pageSize: 50,
+        startsFrom: '2026-12-16T09:00:00+08:00',
+        endsBefore: '2026-12-17T00:00:00+08:00',
+      },
+      signal,
+    );
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/v1/admin/tutors/${id}/slots?page=1&page_size=50&starts_from=2026-12-16T09%3A00%3A00%2B08%3A00&ends_before=2026-12-17T00%3A00%3A00%2B08%3A00`,
+      options,
+    );
+  });
+});
