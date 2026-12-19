@@ -5,6 +5,7 @@ import { Alert, Button, Descriptions } from 'antd';
 import { useState } from 'react';
 import DetailBreadcrumb from '@/components/DetailBreadcrumb';
 import DetailLoading from '@/components/DetailLoading';
+import PaymentOrders from '@/components/PaymentOrders';
 import { AdminRequestError } from '@/services/admin-request';
 import { getStudent } from '@/services/students';
 import CreditEvents from './components/CreditEvents';
@@ -120,6 +121,10 @@ export default function StudentDetailPage() {
             )}
           />
           <CreditEvents key={id} studentId={id} />
+          <h2 className="mt-8 mb-4 text-lg font-semibold">
+            {formatMessage({ id: 'payments.history' })}
+          </h2>
+          <PaymentOrders key={student.id} filters={{ userId: student.id }} />
           {adminId && grantStudentId === id && (
             <GrantCredits
               key={`${adminId}:${id}`}
