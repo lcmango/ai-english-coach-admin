@@ -1,5 +1,6 @@
 import bookings from './zh-CN/bookings';
 import network from './zh-CN/network';
+import payments from './zh-CN/payments';
 import students from './zh-CN/students';
 import tutors from './zh-CN/tutors';
 
@@ -21,6 +22,7 @@ export default {
   'pages.404.subTitle': '抱歉，您访问的页面不存在。',
   'pages.404.buttonText': '返回首页',
   ...network,
+  ...payments,
   ...students,
   ...bookings,
   ...tutors,

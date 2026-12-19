@@ -1,5 +1,6 @@
 import bookings from './en-US/bookings';
 import network from './en-US/network';
+import payments from './en-US/payments';
 import students from './en-US/students';
 import tutors from './en-US/tutors';
 
@@ -24,6 +25,7 @@ export default {
   'pages.404.subTitle': 'Sorry, the page you visited does not exist.',
   'pages.404.buttonText': 'Back Home',
   ...network,
+  ...payments,
   ...students,
   ...bookings,
   ...tutors,

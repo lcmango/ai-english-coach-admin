@@ -75,6 +75,13 @@ export default [
     component: './tutors/detail',
   },
   {
+    path: '/payments',
+    name: 'payments',
+    icon: 'creditCard',
+    access: 'canAdmin',
+    component: './payments',
+  },
+  {
     component: './exception/404',
     path: '/*',
   },
