@@ -6,8 +6,10 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Link, useIntl, useSearchParams } from '@umijs/max';
 import { Alert, Button, Input, Select } from 'antd';
+import { useState } from 'react';
 import { listTutors } from '@/services/tutors';
 import type { TutorSummary } from '@/types/tutors';
+import LessonPackages from './LessonPackages';
 import { TutorIdentity, TutorPublication } from './TutorIdentity';
 
 function readPageValue(value: string | null, fallback: number, max: number) {
@@ -19,6 +21,7 @@ function readPageValue(value: string | null, fallback: number, max: number) {
 
 export default function TutorsPage() {
   const { formatMessage } = useIntl();
+  const [selectedTutor, setSelectedTutor] = useState<TutorSummary>();
   const [params, setParams] = useSearchParams();
   const page = readPageValue(params.get('page'), 1, 2_147_483_647);
   const pageSize = readPageValue(params.get('page_size'), 20, 100);
@@ -73,11 +76,20 @@ export default function TutorsPage() {
       title: formatMessage({ id: 'tutors.actions' }),
       key: 'actions',
       render: (_, tutor) => (
-        <Link
-          to={{ pathname: `/tutors/${tutor.id}`, search: params.toString() }}
-        >
-          {formatMessage({ id: 'tutors.view' })}
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={{ pathname: `/tutors/${tutor.id}`, search: params.toString() }}
+          >
+            {formatMessage({ id: 'tutors.view' })}
+          </Link>
+          <Button
+            type="link"
+            size="small"
+            onClick={() => setSelectedTutor(tutor)}
+          >
+            {formatMessage({ id: 'tutors.packages.title' })}
+          </Button>
+        </div>
       ),
     },
   ];
@@ -183,6 +195,13 @@ export default function TutorsPage() {
                 }
               : false
           }
+        />
+      )}
+      {selectedTutor && (
+        <LessonPackages
+          key={selectedTutor.id}
+          tutor={selectedTutor}
+          onClose={() => setSelectedTutor(undefined)}
         />
       )}
     </PageContainer>

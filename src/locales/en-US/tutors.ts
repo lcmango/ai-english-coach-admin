@@ -1,4 +1,31 @@
 export default {
+  'tutors.packages.title': 'Lesson packages',
+  'tutors.packages.add': 'Add package',
+  'tutors.packages.edit': 'Edit',
+  'tutors.packages.editTitle': 'Edit package',
+  'tutors.packages.subject': 'Package name',
+  'tutors.packages.quantity': 'Lessons',
+  'tutors.packages.amount': 'Total (CNY)',
+  'tutors.packages.average': 'Per lesson (CNY)',
+  'tutors.packages.status': 'Status',
+  'tutors.packages.active': 'Listed',
+  'tutors.packages.inactive': 'Unlisted',
+  'tutors.packages.publish': 'List',
+  'tutors.packages.unpublish': 'Unlist',
+  'tutors.packages.publishConfirm':
+    'List “{name}”? Students can buy it at the listed price when the tutor is public.',
+  'tutors.packages.unpublishConfirm':
+    'Unlist “{name}”? Existing payment links may still work.',
+  'tutors.packages.draft':
+    'New packages are unlisted. Check the price before listing.',
+  'tutors.packages.invalidSubject':
+    'Enter 1–64 characters without /, =, & or control characters.',
+  'tutors.packages.invalidQuantity': 'Enter a whole number from 1 to 10,000.',
+  'tutors.packages.invalidAmount':
+    'Enter 0.01–21,474,836.47 CNY with up to two decimal places.',
+  'tutors.packages.loadError': 'Could not load packages. Please retry.',
+  'tutors.packages.saveError': 'Could not save. Check the details and retry.',
+  'tutors.packages.save': 'Save',
   'menu.tutors': 'Tutors',
   'tutors.name': 'Tutor name',
   'tutors.id': 'Tutor profile ID',

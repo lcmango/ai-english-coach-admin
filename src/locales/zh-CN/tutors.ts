@@ -1,4 +1,30 @@
 export default {
+  'tutors.packages.title': '课时包管理',
+  'tutors.packages.add': '新增课时包',
+  'tutors.packages.edit': '编辑',
+  'tutors.packages.editTitle': '编辑课时包',
+  'tutors.packages.subject': '课时包名称',
+  'tutors.packages.quantity': '课时数量',
+  'tutors.packages.amount': '套餐总价（元）',
+  'tutors.packages.average': '平均单节价格（元）',
+  'tutors.packages.status': '上架状态',
+  'tutors.packages.active': '已上架',
+  'tutors.packages.inactive': '已下架',
+  'tutors.packages.publish': '上架',
+  'tutors.packages.unpublish': '下架',
+  'tutors.packages.publishConfirm':
+    '确认上架「{name}」？老师公开后，学员即可按标价购买。',
+  'tutors.packages.unpublishConfirm':
+    '确认下架「{name}」？已发出的付款链接仍可能有效。',
+  'tutors.packages.draft': '新增后默认下架，请核对价格后再上架。',
+  'tutors.packages.invalidSubject':
+    '请输入 1～64 个字符，不能包含 /、=、& 或控制字符。',
+  'tutors.packages.invalidQuantity': '请输入 1～10000 的整数。',
+  'tutors.packages.invalidAmount':
+    '请输入 0.01～21474836.47 元，最多两位小数。',
+  'tutors.packages.loadError': '课时包加载失败，请重试。',
+  'tutors.packages.saveError': '保存失败，请核对信息后重试。',
+  'tutors.packages.save': '保存',
   'menu.tutors': '老师管理',
   'tutors.name': '老师姓名',
   'tutors.id': '老师档案 ID',

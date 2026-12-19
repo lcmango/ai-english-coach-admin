@@ -47,3 +47,16 @@ export type TutorPage<T> = {
   /** Number of matching records before pagination. */
   total: number;
 };
+
+export type LessonPackageInput = {
+  subject: string;
+  quantity: number;
+  /** Total price in CNY fen. */
+  amount: number;
+  is_active: boolean;
+};
+
+export type LessonPackage = LessonPackageInput & {
+  id: string;
+  tutor_id: string;
+};

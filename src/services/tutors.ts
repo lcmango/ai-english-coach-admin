@@ -1,4 +1,6 @@
 import type {
+  LessonPackage,
+  LessonPackageInput,
   TutorDetail,
   TutorPage,
   TutorQuery,
@@ -41,5 +43,31 @@ export function listTutorSlots(
   return requestAdmin<TutorPage<TutorSlot>>(
     `/tutors/${encodeURIComponent(id)}/slots?${params}`,
     { signal },
+  );
+}
+
+function packagesPath(tutorId: string) {
+  return `/tutors/${encodeURIComponent(tutorId)}/lesson-packages`;
+}
+
+export function listLessonPackages(tutorId: string, signal: AbortSignal) {
+  return requestAdmin<LessonPackage[]>(packagesPath(tutorId), { signal });
+}
+
+export function saveLessonPackage(
+  tutorId: string,
+  input: LessonPackageInput,
+  productId?: string,
+) {
+  const path = packagesPath(tutorId);
+  // PUT replaces all fields, including for status changes. IDs belong only in the URL.
+  const { subject, quantity, amount, is_active } = input;
+  return requestAdmin<LessonPackage>(
+    productId ? `${path}/${encodeURIComponent(productId)}` : path,
+    {
+      method: productId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, quantity, amount, is_active }),
+    },
   );
 }
