@@ -5,6 +5,7 @@ import {
   listTutorSlots,
   listTutors,
   saveLessonPackage,
+  updateTutorPricing,
 } from './tutors';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -115,3 +116,26 @@ it('lists all packages and writes only complete package fields under the selecte
     body: JSON.stringify({ ...input, is_active: true }),
   });
 });
+
+it.each([
+  { unit_amount: 10000, purchase_enabled: true },
+  { unit_amount: 10000, purchase_enabled: false },
+  { unit_amount: null, purchase_enabled: false },
+])(
+  'updates both pricing fields for the selected tutor: %j',
+  async (pricing) => {
+    const tutor = { id: 'alice', name: 'Alice', ...pricing };
+    const fetchMock = vi.fn().mockResolvedValue(Response.json(tutor));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(updateTutorPricing(tutor.id, tutor)).resolves.toEqual(tutor);
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/admin/tutors/alice/pricing',
+      {
+        method: 'PUT',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pricing),
+      },
+    );
+  },
+);

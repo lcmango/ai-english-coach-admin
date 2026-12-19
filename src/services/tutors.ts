@@ -3,6 +3,7 @@ import type {
   LessonPackageInput,
   TutorDetail,
   TutorPage,
+  TutorPricing,
   TutorQuery,
   TutorSlot,
   TutorSlotQuery,
@@ -26,6 +27,21 @@ export function getTutor(id: string, signal: AbortSignal) {
   return requestAdmin<TutorDetail>(`/tutors/${encodeURIComponent(id)}`, {
     signal,
   });
+}
+
+/** 定价接口完整更新两个字段，不能将老师档案的其他字段传给后端。 */
+export function updateTutorPricing(
+  id: string,
+  { unit_amount, purchase_enabled }: TutorPricing,
+) {
+  return requestAdmin<TutorDetail>(
+    `/tutors/${encodeURIComponent(id)}/pricing`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ unit_amount, purchase_enabled }),
+    },
+  );
 }
 
 export function listTutorSlots(

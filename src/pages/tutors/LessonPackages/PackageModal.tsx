@@ -1,7 +1,8 @@
 import { useIntl } from '@umijs/max';
 import { Alert, Form, Input, Modal } from 'antd';
 import type { LessonPackage, LessonPackageInput } from '@/types/tutors';
-import { parseFen, validSubject, yuan } from './fields';
+import { parseFen, yuan } from '../pricing';
+import { validSubject } from './fields';
 
 export type PackageAction =
   | { type: 'add' }
@@ -125,7 +126,9 @@ export default function PackageModal({
               validator: (_, value) =>
                 parseFen(value) !== undefined
                   ? Promise.resolve()
-                  : Promise.reject(new Error(label('invalidAmount'))),
+                  : Promise.reject(
+                      new Error(formatMessage({ id: 'tutors.invalidAmount' })),
+                    ),
             },
           ]}
         >

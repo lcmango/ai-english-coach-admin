@@ -10,7 +10,9 @@ import { useState } from 'react';
 import { listTutors } from '@/services/tutors';
 import type { TutorSummary } from '@/types/tutors';
 import LessonPackages from './LessonPackages';
+import { yuan } from './pricing';
 import { TutorIdentity, TutorPublication } from './TutorIdentity';
+import TutorPricingModal from './TutorPricingModal';
 
 function readPageValue(value: string | null, fallback: number, max: number) {
   const number = Number(value);
@@ -21,7 +23,10 @@ function readPageValue(value: string | null, fallback: number, max: number) {
 
 export default function TutorsPage() {
   const { formatMessage } = useIntl();
-  const [selectedTutor, setSelectedTutor] = useState<TutorSummary>();
+  const [panel, setPanel] = useState<{
+    type: 'pricing' | 'packages';
+    tutor: TutorSummary;
+  }>();
   const [params, setParams] = useSearchParams();
   const page = readPageValue(params.get('page'), 1, 2_147_483_647);
   const pageSize = readPageValue(params.get('page_size'), 20, 100);
@@ -73,6 +78,24 @@ export default function TutorsPage() {
       render: (_, tutor) => <TutorPublication published={tutor.is_published} />,
     },
     {
+      title: formatMessage({ id: 'tutors.pricing.amount' }),
+      dataIndex: 'unit_amount',
+      render: (_, tutor) =>
+        tutor.unit_amount == null
+          ? formatMessage({ id: 'tutors.pricing.unset' })
+          : yuan(tutor.unit_amount),
+    },
+    {
+      title: formatMessage({ id: 'tutors.pricing.status' }),
+      dataIndex: 'purchase_enabled',
+      render: (_, tutor) =>
+        formatMessage({
+          id: tutor.purchase_enabled
+            ? 'tutors.pricing.open'
+            : 'tutors.pricing.closed',
+        }),
+    },
+    {
       title: formatMessage({ id: 'tutors.actions' }),
       key: 'actions',
       render: (_, tutor) => (
@@ -85,7 +108,14 @@ export default function TutorsPage() {
           <Button
             type="link"
             size="small"
-            onClick={() => setSelectedTutor(tutor)}
+            onClick={() => setPanel({ type: 'pricing', tutor })}
+          >
+            {formatMessage({ id: 'tutors.pricing.title' })}
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            onClick={() => setPanel({ type: 'packages', tutor })}
           >
             {formatMessage({ id: 'tutors.packages.title' })}
           </Button>
@@ -197,11 +227,18 @@ export default function TutorsPage() {
           }
         />
       )}
-      {selectedTutor && (
+      {panel?.type === 'pricing' && (
+        <TutorPricingModal
+          key={panel.tutor.id}
+          tutor={panel.tutor}
+          onClose={() => setPanel(undefined)}
+        />
+      )}
+      {panel?.type === 'packages' && (
         <LessonPackages
-          key={selectedTutor.id}
-          tutor={selectedTutor}
-          onClose={() => setSelectedTutor(undefined)}
+          key={panel.tutor.id}
+          tutor={panel.tutor}
+          onClose={() => setPanel(undefined)}
         />
       )}
     </PageContainer>

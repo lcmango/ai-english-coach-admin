@@ -1,4 +1,17 @@
 export default {
+  'tutors.pricing.title': '单节课定价',
+  'tutors.pricing.amount': '单节原价（元）',
+  'tutors.pricing.unset': '未定价',
+  'tutors.pricing.status': '购课状态',
+  'tutors.pricing.open': '已开放',
+  'tutors.pricing.closed': '已关闭',
+  'tutors.pricing.enabled': '开放购课',
+  'tutors.pricing.hint':
+    '关闭后，学员将无法购买该老师的单节课和课时包。可保留原价，或清空价格后保存。',
+  'tutors.pricing.discount':
+    '已上架的单节课时包仍参与优惠，涨价时请核对套餐价格。',
+  'tutors.pricing.save': '保存',
+  'tutors.pricing.error': '定价保存失败，请核对信息后重试。',
   'tutors.packages.title': '课时包管理',
   'tutors.packages.add': '新增课时包',
   'tutors.packages.edit': '编辑',
@@ -20,8 +33,7 @@ export default {
   'tutors.packages.invalidSubject':
     '请输入 1～64 个字符，不能包含 /、=、& 或控制字符。',
   'tutors.packages.invalidQuantity': '请输入 1～10000 的整数。',
-  'tutors.packages.invalidAmount':
-    '请输入 0.01～21474836.47 元，最多两位小数。',
+  'tutors.invalidAmount': '请输入 0.01～21474836.47 元，最多两位小数。',
   'tutors.packages.loadError': '课时包加载失败，请重试。',
   'tutors.packages.saveError': '保存失败，请核对信息后重试。',
   'tutors.packages.save': '保存',

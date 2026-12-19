@@ -8,7 +8,7 @@ import type {
   LessonPackageInput,
   TutorSummary,
 } from '@/types/tutors';
-import { yuan } from './fields';
+import { yuan } from '../pricing';
 import PackageModal, { type PackageAction } from './PackageModal';
 
 export default function LessonPackages({

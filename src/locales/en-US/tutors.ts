@@ -1,4 +1,18 @@
 export default {
+  'tutors.pricing.title': 'Lesson pricing',
+  'tutors.pricing.amount': 'Base price per lesson (CNY)',
+  'tutors.pricing.unset': 'Not set',
+  'tutors.pricing.status': 'Purchases',
+  'tutors.pricing.open': 'Enabled',
+  'tutors.pricing.closed': 'Disabled',
+  'tutors.pricing.enabled': 'Enable purchases',
+  'tutors.pricing.hint':
+    'Disabling purchases stops sales of individual lessons and packages. Keep the price or clear it before saving.',
+  'tutors.pricing.discount':
+    'Listed one-lesson packages still qualify for discounts. Check package prices when raising the base price.',
+  'tutors.pricing.save': 'Save',
+  'tutors.pricing.error':
+    'Could not save pricing. Check the details and retry.',
   'tutors.packages.title': 'Lesson packages',
   'tutors.packages.add': 'Add package',
   'tutors.packages.edit': 'Edit',
@@ -21,7 +35,7 @@ export default {
   'tutors.packages.invalidSubject':
     'Enter 1–64 characters without /, =, & or control characters.',
   'tutors.packages.invalidQuantity': 'Enter a whole number from 1 to 10,000.',
-  'tutors.packages.invalidAmount':
+  'tutors.invalidAmount':
     'Enter 0.01–21,474,836.47 CNY with up to two decimal places.',
   'tutors.packages.loadError': 'Could not load packages. Please retry.',
   'tutors.packages.saveError': 'Could not save. Check the details and retry.',

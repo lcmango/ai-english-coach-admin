@@ -1,6 +1,13 @@
 import type { BookingLessonType } from './bookings';
 
-export type TutorSummary = {
+export type TutorPricing = {
+  /** 正式课单节原价（分）。只有关闭购课时才允许未定价。 */
+  unit_amount: number | null;
+  /** 购课与老师公开状态独立，关闭购课同时影响单节课和课时包。 */
+  purchase_enabled: boolean;
+};
+
+export type TutorSummary = TutorPricing & {
   /** Tutor profile ID, also used by bookings as tutor_id. */
   id: string;
   name: string;
