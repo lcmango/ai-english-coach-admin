@@ -1,3 +1,4 @@
+import applications from './en-US/applications';
 import bookings from './en-US/bookings';
 import network from './en-US/network';
 import payments from './en-US/payments';
@@ -29,4 +30,5 @@ export default {
   ...students,
   ...bookings,
   ...tutors,
+  ...applications,
 };

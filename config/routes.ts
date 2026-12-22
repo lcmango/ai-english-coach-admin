@@ -66,7 +66,21 @@ export default [
     name: 'tutors',
     icon: 'idcard',
     access: 'canAdmin',
-    component: './tutors',
+    routes: [
+      { path: '/tutors', redirect: '/tutors/list' },
+      {
+        path: '/tutors/list',
+        name: 'list',
+        component: './tutors',
+        access: 'canAdmin',
+      },
+      {
+        path: '/tutors/applications',
+        name: 'applications',
+        component: './tutors/applications',
+        access: 'canAdmin',
+      },
+    ],
   },
   {
     path: '/tutors/:id',

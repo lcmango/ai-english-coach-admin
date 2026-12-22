@@ -1,3 +1,4 @@
+import applications from './zh-CN/applications';
 import bookings from './zh-CN/bookings';
 import network from './zh-CN/network';
 import payments from './zh-CN/payments';
@@ -26,4 +27,5 @@ export default {
   ...students,
   ...bookings,
   ...tutors,
+  ...applications,
 };

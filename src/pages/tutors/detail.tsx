@@ -35,7 +35,7 @@ export default function TutorDetailPage() {
       header={{ style: { paddingBlock: 12 } }}
       breadcrumbRender={() => (
         <DetailBreadcrumb
-          listPath="/tutors"
+          listPath="/tutors/list"
           listLabel={formatMessage({ id: 'menu.tutors' })}
           backLabel={formatMessage({ id: 'tutors.back' })}
           title={detailTitle}
