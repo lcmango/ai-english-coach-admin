@@ -19,5 +19,11 @@ export const brandTheme = {
   },
   components: {
     Button: { primaryColor: brandColors.onPrimary, primaryShadow: 'none' },
+    Menu: { subMenuItemSelectedColor: '#827000' },
+    Dropdown: {
+      colorPrimary: brandColors.link,
+      controlItemBgActive: '#fff6da',
+      controlItemBgActiveHover: '#fff0c4',
+    },
   },
 } satisfies ThemeConfig;
