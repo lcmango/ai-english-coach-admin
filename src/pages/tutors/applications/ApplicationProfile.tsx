@@ -1,4 +1,8 @@
-import { ExportOutlined, FileTextOutlined } from '@ant-design/icons';
+import {
+  ExportOutlined,
+  FileTextOutlined,
+  LoadingOutlined,
+} from '@ant-design/icons';
 import { useIntl } from '@umijs/max';
 import { Image, Tag } from 'antd';
 import { type ReactNode, useState } from 'react';
@@ -78,6 +82,11 @@ export default function ApplicationProfile({
             width={88}
             height={88}
             styles={{ image: { objectFit: 'cover' } }}
+            placeholder={
+              <div className="flex h-full items-center justify-center bg-neutral-100 text-xl">
+                <LoadingOutlined />
+              </div>
+            }
             src={previews.avatar_url}
             alt={t('avatar')}
           />
