@@ -3,11 +3,11 @@ import { useIntl } from '@umijs/max';
 import { Image, Tag } from 'antd';
 import { type ReactNode, useState } from 'react';
 import type { ApplicationDetail } from '@/types/tutor-applications';
+import ApplicationStatusTag from './ApplicationStatusTag';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t border-solid border-neutral-200 pt-5">
-import ApplicationStatusTag from './ApplicationStatusTag';
       <h3 className="mb-4 text-base font-semibold">{title}</h3>
       <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
         {children}
@@ -97,6 +97,12 @@ export default function ApplicationProfile({
           <div className="text-sm text-neutral-500">
             {t('submitted_at')}{' '}
             {new Date(data.submitted_at).toLocaleString(locale)}
+            {data.withdrawn_at && (
+              <div>
+                {t('withdrawn_at')}{' '}
+                {new Date(data.withdrawn_at).toLocaleString(locale)}
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -106,12 +112,6 @@ export default function ApplicationProfile({
             <Field wide label={t('reason')}>
               <span className="text-red-700">{data.rejection_reason}</span>
             </Field>
-            {data.withdrawn_at && (
-              <div>
-                {t('withdrawn_at')}{' '}
-                {new Date(data.withdrawn_at).toLocaleString(locale)}
-              </div>
-            )}
           )}
           <Field label={t('reviewed_at')}>
             {new Date(data.reviewed_at).toLocaleString(locale)}
