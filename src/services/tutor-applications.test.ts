@@ -9,20 +9,23 @@ afterEach(() => vi.unstubAllGlobals());
 
 const path = '/api/v1/admin/tutor-applications';
 
-it('filters applications by status and loads private details without caching', async () => {
-  const fetchMock = vi.fn(() => Response.json({}));
-  vi.stubGlobal('fetch', fetchMock);
-  const signal = new AbortController().signal;
-  await listApplications('rejected', 2, 50, signal);
-  await getApplication('snapshot', signal);
-  expect(fetchMock.mock.calls).toEqual([
-    [
-      `${path}?status=rejected&page=2&page_size=50`,
-      { cache: 'no-store', signal },
-    ],
-    [`${path}/snapshot`, { cache: 'no-store', signal }],
-  ]);
-});
+it.each(['rejected', 'withdrawn', 'all'] as const)(
+  'filters %s applications by status and loads private details without caching',
+  async (status) => {
+    const fetchMock = vi.fn(() => Response.json({}));
+    vi.stubGlobal('fetch', fetchMock);
+    const signal = new AbortController().signal;
+    await listApplications(status, 2, 50, signal);
+    await getApplication('snapshot', signal);
+    expect(fetchMock.mock.calls).toEqual([
+      [
+        `${path}?status=${status}&page=2&page_size=50`,
+        { cache: 'no-store', signal },
+      ],
+      [`${path}/snapshot`, { cache: 'no-store', signal }],
+    ]);
+  },
+);
 
 it('loads all submissions for the applicant across review statuses', async () => {
   const fetchMock = vi.fn(() => Response.json({}));

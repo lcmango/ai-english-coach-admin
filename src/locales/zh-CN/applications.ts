@@ -1,6 +1,8 @@
 export default {
   'applications.submissions': '申请历史',
-  'applications.current': '当前查看的申请',
+  'applications.overview': '本次申请',
+  'applications.snapshot': '历史快照 · 仅供查阅',
+  'applications.current': '本次',
   'applications.backToHistory': '返回申请历史',
   'menu.tutors.list': '老师列表',
   'menu.tutors.applications': '入驻审核',
@@ -56,7 +58,12 @@ export default {
     '通过后将创建老师档案。需另行定价、上架并开放购买。',
   'applications.forbidden': '无权审核此申请。',
   'applications.saveError': '审核提交失败，请核对申请状态后重试。',
-  'applications.conflict': '申请已处理或账号已绑定老师档案，请查看最新列表。',
+  'applications.all': '全部',
+  'applications.withdrawn': '已撤回',
+  'applications.withdrawn_at': '撤回时间',
+  'applications.processed_at': '处理时间',
+  'applications.conflict':
+    '申请已撤回、已审核或账号已绑定老师档案，无法继续审核。',
   'applications.goal.conversation': '日常口语',
   'applications.goal.pronunciation': '发音',
   'applications.goal.listening': '听力',

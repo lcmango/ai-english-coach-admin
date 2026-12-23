@@ -9,22 +9,28 @@ import { Alert, Button, message, Segmented } from 'antd';
 import { useState } from 'react';
 import { listApplications } from '@/services/tutor-applications';
 import type {
+  ApplicationFilter,
   ApplicationItem,
-  ApplicationStatus,
 } from '@/types/tutor-applications';
 import ApplicationDrawer from './ApplicationDrawer';
+import ApplicationStatusTag from './ApplicationStatusTag';
 
-const statuses: ApplicationStatus[] = ['pending', 'approved', 'rejected'];
+const statuses: ApplicationFilter[] = [
+  'pending',
+  'approved',
+  'rejected',
+  'withdrawn',
+  'all',
+];
 
 export default function ApplicationsPage() {
   const { formatMessage, locale } = useIntl();
   const t = (key: string) => formatMessage({ id: `applications.${key}` });
-  const [status, setStatus] = useState<ApplicationStatus>('pending');
+  const [status, setStatus] = useState<ApplicationFilter>('pending');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [selected, setSelected] = useState<string>();
   const [messageApi, contextHolder] = message.useMessage();
-  const [conflict, setConflict] = useState(false);
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ['admin-tutor-applications', status, page, size],
     queryFn: ({ signal }) => listApplications(status, page, size, signal),
@@ -34,13 +40,34 @@ export default function ApplicationsPage() {
   const columns: ProColumns<ApplicationItem>[] = [
     { title: t('name'), dataIndex: 'name' },
     { title: t('teaching_years'), dataIndex: 'teaching_years' },
-    ...(['submitted_at', 'reviewed_at'] as const).map((field) => ({
-      title: t(field),
-      dataIndex: field,
-      hideInTable: field === 'reviewed_at' && status === 'pending',
-      render: (_: unknown, row: ApplicationItem) =>
-        row[field] ? new Date(row[field]).toLocaleString(locale) : '—',
-    })),
+    {
+      title: t('status'),
+      dataIndex: 'status',
+      hideInTable: status !== 'all',
+      render: (_, row) => <ApplicationStatusTag status={row.status} />,
+    },
+    {
+      title: t('submitted_at'),
+      dataIndex: 'submitted_at',
+      render: (_, row) => new Date(row.submitted_at).toLocaleString(locale),
+    },
+    {
+      title: t(
+        status === 'all'
+          ? 'processed_at'
+          : status === 'withdrawn'
+            ? 'withdrawn_at'
+            : 'reviewed_at',
+      ),
+      key: 'processed_at',
+      hideInTable: status === 'pending',
+      render: (_, row) => {
+        // 撤回没有审核记录，混合列表按每条申请的实际状态取时间。
+        const time =
+          row.status === 'withdrawn' ? row.withdrawn_at : row.reviewed_at;
+        return time ? new Date(time).toLocaleString(locale) : '—';
+      },
+    },
     {
       title: t('reason'),
       dataIndex: 'rejection_reason',
@@ -51,14 +78,8 @@ export default function ApplicationsPage() {
       title: formatMessage({ id: 'tutors.actions' }),
       key: 'actions',
       render: (_, row) => (
-        <Button
-          type="link"
-          onClick={() => {
-            setConflict(false);
-            setSelected(row.id);
-          }}
-        >
-          {status === 'pending'
+        <Button type="link" onClick={() => setSelected(row.id)}>
+          {row.status === 'pending'
             ? t('review')
             : formatMessage({ id: 'tutors.view' })}
         </Button>
@@ -68,18 +89,16 @@ export default function ApplicationsPage() {
   return (
     <PageContainer title={formatMessage({ id: 'menu.tutors.applications' })}>
       {contextHolder}
-      <div className="mb-5">
-        <Segmented<ApplicationStatus>
+      <div className="mb-5 overflow-x-auto">
+        <Segmented<ApplicationFilter>
           options={statuses.map((value) => ({ value, label: t(value) }))}
           value={status}
           onChange={(value) => {
             setStatus(value);
             setPage(1);
-            setConflict(false);
           }}
         />
       </div>
-      {conflict && <Alert showIcon type="warning" title={t('conflict')} />}
       {error ? (
         <Alert
           type="error"
@@ -121,10 +140,8 @@ export default function ApplicationsPage() {
           id={selected}
           onClose={() => setSelected(undefined)}
           onReviewed={(result) => {
-            setSelected(undefined);
-            if (result === 'conflict') {
-              setConflict(true);
-            } else {
+            if (result !== 'conflict') {
+              setSelected(undefined);
               void messageApi.success(
                 t(result === 'approved' ? 'approveSuccess' : 'rejectSuccess'),
               );

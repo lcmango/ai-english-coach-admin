@@ -1,6 +1,8 @@
 export default {
   'applications.submissions': 'Application history',
-  'applications.current': 'Currently viewing',
+  'applications.overview': 'Application',
+  'applications.snapshot': 'Read-only snapshot',
+  'applications.current': 'Selected',
   'applications.backToHistory': 'Back to application history',
   'menu.tutors.list': 'Tutor list',
   'menu.tutors.applications': 'Tutor applications',
@@ -61,8 +63,12 @@ export default {
     'You do not have permission to review this application.',
   'applications.saveError':
     'Review failed. Check the application status and try again.',
+  'applications.all': 'All',
+  'applications.withdrawn': 'Withdrawn',
+  'applications.withdrawn_at': 'Withdrawn at',
+  'applications.processed_at': 'Processed at',
   'applications.conflict':
-    'This application has already been reviewed or the account is linked to a tutor. Check the updated list.',
+    'This application was withdrawn or reviewed, or the account already has a tutor profile. Further review is unavailable.',
   'applications.goal.conversation': 'Conversation',
   'applications.goal.pronunciation': 'Pronunciation',
   'applications.goal.listening': 'Listening',

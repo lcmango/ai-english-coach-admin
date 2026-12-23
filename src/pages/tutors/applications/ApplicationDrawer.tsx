@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useIntl, useModel } from '@umijs/max';
-import { Alert, Button, Drawer, Input, Modal } from 'antd';
+import { Alert, Button, Drawer, Input, Modal, Tabs } from 'antd';
 import { useState } from 'react';
 import { AdminRequestError } from '@/services/admin-request';
 import {
@@ -21,7 +21,9 @@ export default function ApplicationDrawer({ id, onClose, onReviewed }: Props) {
   const { formatMessage } = useIntl();
   const t = (key: string) => formatMessage({ id: `applications.${key}` });
   const { initialState } = useModel('@@initialState');
+  const [tab, setTab] = useState('details');
   const [decision, setDecision] = useState<Review['decision']>();
+  const [conflict, setConflict] = useState(false);
   const [reason, setReason] = useState('');
   // 私有附件使用临时签名链接，关闭后释放详情，重新打开时获取新链接。
   const { data, isLoading, error, refetch } = useQuery({
@@ -35,9 +37,13 @@ export default function ApplicationDrawer({ id, onClose, onReviewed }: Props) {
     mutationFn: (body: Review) => reviewApplication(id, body),
     onSuccess: (_, body) => onReviewed(body.decision),
     onError: (err) => {
-      // 其他管理员可能已处理，或账号已绑定档案。以服务端最新列表为准。
-      if (err instanceof AdminRequestError && err.status === 409)
+      // 撤回和审核可能同时发生。只刷新原申请，避免把决定提交到重提的新记录。
+      if (err instanceof AdminRequestError && err.status === 409) {
+        setDecision(undefined);
+        setConflict(true);
+        void refetch();
         onReviewed('conflict');
+      }
     },
   });
   const rejecting = decision === 'rejected';
@@ -49,14 +55,13 @@ export default function ApplicationDrawer({ id, onClose, onReviewed }: Props) {
       size="min(960px, 100vw)"
       loading={isLoading}
       title={t('details')}
-      extra={
-        data && <ApplicationHistory userId={data.user_id} currentId={id} />
-      }
+      styles={{ body: { padding: 0 } }}
       onClose={() => {
         if (!review.isPending) onClose();
       }}
       footer={
-        data?.status === 'pending' ? (
+        tab !== 'details' || error ? null : data?.status === 'pending' &&
+          !conflict ? (
           self ? (
             <Alert type="warning" title={t('self')} />
           ) : (
@@ -77,17 +82,80 @@ export default function ApplicationDrawer({ id, onClose, onReviewed }: Props) {
       }
     >
       {error && (
-        <Alert
-          type="error"
-          title={t('loadError')}
-          action={
-            <Button onClick={() => refetch()}>
-              {formatMessage({ id: 'tutors.retry' })}
-            </Button>
-          }
+        <div className="p-6">
+          <Alert
+            type="error"
+            title={t('loadError')}
+            action={
+              <Button onClick={() => refetch()}>
+                {formatMessage({ id: 'tutors.retry' })}
+              </Button>
+            }
+          />
+        </div>
+      )}
+      {!error && data && (
+        <Tabs
+          activeKey={tab}
+          onChange={setTab}
+          style={{ height: '100%' }}
+          styles={{
+            header: { paddingInline: 24, margin: 0 },
+            body: { height: '100%' },
+            content: { height: '100%', overflowY: 'auto' },
+          }}
+          items={[
+            {
+              key: 'details',
+              label: (
+                <span
+                  className={
+                    tab === 'details'
+                      ? 'font-semibold text-[#827000]'
+                      : 'text-neutral-600'
+                  }
+                >
+                  {t('overview')}
+                </span>
+              ),
+              children: tab === 'details' && (
+                <div className="p-6">
+                  {conflict && (
+                    <Alert
+                      className="mb-4"
+                      showIcon
+                      type="warning"
+                      title={t('conflict')}
+                    />
+                  )}
+                  <ApplicationProfile data={data} />
+                </div>
+              ),
+            },
+            {
+              key: 'history',
+              label: (
+                <span
+                  className={
+                    tab === 'history'
+                      ? 'font-semibold text-[#827000]'
+                      : 'text-neutral-600'
+                  }
+                >
+                  {t('submissions')}
+                </span>
+              ),
+              children: tab === 'history' && (
+                <ApplicationHistory
+                  userId={data.user_id}
+                  currentId={id}
+                  onCurrent={() => setTab('details')}
+                />
+              ),
+            },
+          ]}
         />
       )}
-      {data && <ApplicationProfile data={data} />}
       <Modal
         open={!!decision}
         title={formatMessage(

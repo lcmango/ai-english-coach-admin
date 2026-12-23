@@ -1,7 +1,7 @@
 import type {
   ApplicationDetail,
+  ApplicationFilter,
   ApplicationItem,
-  ApplicationStatus,
   ApplicationSummary,
   Review,
 } from '@/types/tutor-applications';
@@ -11,7 +11,7 @@ import { requestAdmin } from './admin-request';
 const path = '/tutor-applications';
 
 export function listApplications(
-  status: ApplicationStatus | 'all',
+  status: ApplicationFilter,
   page: number,
   pageSize: number,
   signal: AbortSignal,

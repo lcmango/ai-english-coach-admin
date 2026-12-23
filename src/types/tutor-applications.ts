@@ -1,10 +1,16 @@
-export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
+export type ApplicationStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'withdrawn';
+export type ApplicationFilter = ApplicationStatus | 'all';
 
 // 每次重新申请都会生成新的 id，审核必须针对当前申请快照。
 export type ApplicationSummary = {
   id: string;
   status: ApplicationStatus;
   submitted_at: string;
+  withdrawn_at: string | null;
   reviewed_at: string | null;
   rejection_reason: string | null;
   tutor_id: string | null;
